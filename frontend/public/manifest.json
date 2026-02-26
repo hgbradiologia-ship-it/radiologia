@@ -1,0 +1,50 @@
+{
+  "name": "Visualizador de Imagens Radiológicos",
+  "short_name": "Visualizador",
+  "description": "Visualizador de Imagens Radiológicos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "medical", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Agendar Consulta",
+      "short_name": "Agendar",
+      "description": "Agendar uma nova consulta",
+      "url": "/agendar",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ver Resultados",
+      "short_name": "Resultados",
+      "description": "Ver resultados de exames",
+      "url": "/ver-resultados-exames",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Comprovativo",
+      "short_name": "Comprovativo",
+      "description": "Reimprimir comprovativo",
+      "url": "/reimprimir-comprovativo",
+      "icons": [{ "src": "/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}
+

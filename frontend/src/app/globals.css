@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+/* Inputs sempre com texto visível (corrige dark mode em modais/fundos claros) */
+input,
+select,
+textarea {
+  color: #111827;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+}
+
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  /* Prevenir zoom em inputs */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Melhorar toque em botões */
+  button,
+  a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Prevenir scroll horizontal */
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* PWA safe area para iPhone */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+  }
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Loading state */
+.loaded {
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+/* Página inicial (moxicosite) */
+:root {
+  --dark-green: #013b01;
+  --text-dark: #132b2c;
+}
+
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-scroll {
+  animation: scroll 30s linear infinite;
+}
+
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
+
+.partner-img {
+  filter: grayscale(100%);
+  transition: filter 0.3s ease;
+}
+
+.partner-link:hover .partner-img {
+  filter: grayscale(0%);
+}
+
+.gradient-green {
+  background: linear-gradient(90deg, #2F6C6D 22%, #013B01 70%);
+}

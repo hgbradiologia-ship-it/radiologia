@@ -1,0 +1,175 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: radiologia_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: radiologia_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: radiologia_user
+      MYSQL_PASSWORD: radiologia_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - radiologia_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "radiologia_user", "-pradiologia_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mwl-scp:
+    build:
+      context: ./mwl-scp
+      dockerfile: Dockerfile
+    container_name: radiologia_mwl_scp
+    restart: unless-stopped
+    ports:
+      - "104:104"   # DICOM Modality Worklist (C-FIND SCP)
+    environment:
+      - MWL_API_URL=http://backend:8000
+      - MWL_TOKEN=${MWL_TOKEN:-mwl-secret-token-change-in-production}
+      - MWL_AE_TITLE=${MWL_AE_TITLE:-MWL_SCP}
+      - MWL_PORT=104
+    depends_on:
+      - backend
+    networks:
+      - radiologia_network
+
+  orthanc:
+    image: orthancteam/orthanc:latest
+    container_name: radiologia_orthanc
+    restart: unless-stopped
+    ports:
+      - "8042:8042"   # HTTP REST API e interface web (Orthanc Explorer)
+      - "4242:4242"   # DICOM C-STORE (recebe imagens dos equipamentos)
+    volumes:
+      - orthanc_data:/var/lib/orthanc/db
+    environment:
+      - 'ORTHANC__REGISTERED_USERS={"orthanc":"orthanc"}'
+      - ORTHANC__NAME=Orthanc-Radiologia
+      - ORTHANC__DICOM_PORT=4242
+    networks:
+      - radiologia_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: radiologia_backend
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+    volumes:
+      - ./backend:/var/www/html
+    expose:
+      - "8000"
+    environment:
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=radiologia_db
+      - DB_USERNAME=radiologia_user
+      - DB_PASSWORD=radiologia_password
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_URL=${APP_URL:-http://localhost}
+      - SANCTUM_STATEFUL_DOMAINS=${SANCTUM_STATEFUL_DOMAINS:-localhost,127.0.0.1}
+      - ORTHANC_ENABLED=${ORTHANC_ENABLED:-true}
+      - ORTHANC_URL=http://orthanc:8042
+      - ORTHANC_USERNAME=orthanc
+      - ORTHANC_PASSWORD=orthanc
+      - MWL_TOKEN=${MWL_TOKEN:-mwl-secret-token-change-in-production}
+    env_file:
+      - ./backend/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - radiologia_network
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: radiologia_scheduler
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ./backend:/var/www/html
+    environment:
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=radiologia_db
+      - DB_USERNAME=radiologia_user
+      - DB_PASSWORD=radiologia_password
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_URL=${APP_URL:-http://localhost}
+      - SANCTUM_STATEFUL_DOMAINS=${SANCTUM_STATEFUL_DOMAINS:-localhost,127.0.0.1}
+      - ORTHANC_ENABLED=${ORTHANC_ENABLED:-true}
+      - ORTHANC_URL=http://orthanc:8042
+      - ORTHANC_USERNAME=orthanc
+      - ORTHANC_PASSWORD=orthanc
+    env_file:
+      - ./backend/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      orthanc:
+        condition: service_started
+    networks:
+      - radiologia_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost/api}
+    container_name: radiologia_frontend
+    restart: unless-stopped
+    # IMPORTANTE:
+    # Não montar ./frontend/out em /usr/share/nginx/html, senão o container serve um build antigo
+    # e pode “ressuscitar” páginas removidas (ex.: MWL).
+    expose:
+      - "80"
+    environment:
+      - HOSTNAME=0.0.0.0
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost/api}
+    env_file:
+      - ./frontend/.env.local
+    depends_on:
+      - backend
+    networks:
+      - radiologia_network
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: radiologia_nginx
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    volumes:
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - frontend
+      - backend
+      - orthanc
+    networks:
+      - radiologia_network
+
+volumes:
+  mysql_data:
+  orthanc_data:
+
+networks:
+  radiologia_network:
+    driver: bridge

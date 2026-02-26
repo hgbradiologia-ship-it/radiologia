@@ -1,0 +1,18 @@
+services:
+  backend:
+    volumes: []
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: https://radiologia.ao
+      SANCTUM_STATEFUL_DOMAINS: radiologia.ao,www.radiologia.ao,102.130.71.226,localhost,127.0.0.1
+      SESSION_DOMAIN: radiologia.ao
+
+  scheduler:
+    volumes: []
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: https://radiologia.ao
+      SANCTUM_STATEFUL_DOMAINS: radiologia.ao,www.radiologia.ao,102.130.71.226,localhost,127.0.0.1
+      SESSION_DOMAIN: radiologia.ao
