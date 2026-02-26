@@ -92,3 +92,4 @@ O equipamento DICOM (raio-X) pode consultar a worklist para pré-preencher dados
 
 **Variáveis:** `MWL_TOKEN` no `.env` (deve coincidir entre backend e serviço mwl-scp)
 # radiologia
+# radiologia
